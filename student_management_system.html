@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduCore — Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0B1F3A;
+    --navy2: #132742;
+    --teal: #1D9E75;
+    --teal2: #0F6E56;
+    --gold: #EF9F27;
+    --gold2: #BA7517;
+    --cream: #FAF8F3;
+    --white: #FFFFFF;
+    --text: #1a1a2e;
+    --muted: #6B7280;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 8px 40px rgba(11,31,58,0.12);
+    --shadow-sm: 0 2px 16px rgba(11,31,58,0.08);
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+  h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 68px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--teal), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: white; font-family: 'Playfair Display', serif;
+  }
+  .nav-logo span { color: white; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; font-family: 'Playfair Display', serif; }
+  .nav-logo small { color: var(--teal); font-size: 10px; font-family: 'DM Sans', sans-serif; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; display: block; margin-top: -4px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; cursor: pointer; }
+  .nav-links a:hover { color: white; }
+  .nav-cta { display: flex; gap: 10px; align-items: center; }
+  .btn-outline { padding: 8px 20px; border: 1.5px solid rgba(255,255,255,0.35); border-radius: 6px; color: white; font-size: 14px; font-weight: 500; cursor: pointer; background: transparent; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.08); }
+  .btn-primary { padding: 8px 20px; border: none; border-radius: 6px; background: var(--teal); color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+  .btn-primary:hover { background: var(--teal2); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    min-height: 88vh;
+    display: flex; align-items: center;
+    padding: 80px 5%;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(29,158,117,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(239,159,39,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 600px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(29,158,117,0.15); border: 1px solid rgba(29,158,117,0.35);
+    border-radius: 100px; padding: 6px 16px;
+    color: #5DCAA5; font-size: 13px; font-weight: 500;
+    margin-bottom: 28px;
+  }
+  .hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: #5DCAA5; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+  .hero h1 {
+    font-size: clamp(38px, 5vw, 64px);
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    font-weight: 900;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: rgba(255,255,255,0.65); font-size: 18px; line-height: 1.7; margin-bottom: 36px; max-width: 480px; }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-btn-primary {
+    padding: 14px 32px; background: var(--teal); border: none; border-radius: 8px;
+    color: white; font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: all .25s; font-family: 'DM Sans', sans-serif;
+  }
+  .hero-btn-primary:hover { background: var(--teal2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(29,158,117,0.35); }
+  .hero-btn-secondary {
+    padding: 14px 32px; background: transparent; border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 8px; color: white; font-size: 16px; font-weight: 500; cursor: pointer;
+    transition: all .25s; font-family: 'DM Sans', sans-serif;
+  }
+  .hero-btn-secondary:hover { border-color: white; background: rgba(255,255,255,0.07); }
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 52px; padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .hero-stat-val { font-size: 28px; font-weight: 700; color: white; font-family: 'Playfair Display', serif; }
+  .hero-stat-val span { color: var(--teal); }
+  .hero-stat-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .hero-visual {
+    position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+    width: min(420px, 40vw); z-index: 2;
+  }
+  .dashboard-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 24px;
+    backdrop-filter: blur(20px);
+  }
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .dash-title { color: white; font-size: 14px; font-weight: 600; }
+  .dash-badge { background: rgba(29,158,117,0.2); color: #5DCAA5; font-size: 11px; padding: 3px 10px; border-radius: 100px; }
+  .dash-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .metric { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 14px; }
+  .metric-val { color: white; font-size: 22px; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .metric-lbl { color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 2px; }
+  .metric-change { font-size: 11px; color: #5DCAA5; margin-top: 4px; }
+  .dash-bar-section { }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+  .bar-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-bottom: 12px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .student-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: white; flex-shrink: 0; }
+  .student-info { flex: 1; }
+  .student-name { color: white; font-size: 13px; font-weight: 500; }
+  .student-course { color: rgba(255,255,255,0.45); font-size: 11px; }
+  .grade-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
+
+  /* FEATURES */
+  .features { padding: 100px 5%; background: var(--cream); }
+  .section-tag { display: inline-block; color: var(--teal2); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  .section-title { font-size: clamp(28px, 4vw, 44px); color: var(--navy); line-height: 1.2; margin-bottom: 16px; }
+  .section-sub { color: var(--muted); font-size: 17px; line-height: 1.7; max-width: 560px; }
+  .features-header { text-align: center; max-width: 600px; margin: 0 auto 64px; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .feature-card {
+    background: white; border-radius: 16px; padding: 32px;
+    border: 1px solid var(--border); transition: all .3s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; opacity:0; transition: opacity .3s; }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .feature-card:hover::before { opacity: 1; }
+  .fc-teal::before { background: var(--teal); }
+  .fc-gold::before { background: var(--gold); }
+  .fc-navy::before { background: var(--navy); }
+  .fc-red::before { background: #E24B4A; }
+  .fc-purple::before { background: #7F77DD; }
+  .fc-blue::before { background: #378ADD; }
+  .feature-icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 20px;
+  }
+  .fi-teal { background: #E1F5EE; }
+  .fi-gold { background: #FAEEDA; }
+  .fi-navy { background: #E6F1FB; }
+  .fi-red { background: #FCEBEB; }
+  .fi-purple { background: #EEEDFE; }
+  .fi-blue { background: #E6F1FB; }
+  .feature-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 10px; font-family: 'Playfair Display', serif; }
+  .feature-desc { color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+  /* DASHBOARD PREVIEW */
+  .preview-section { padding: 100px 5%; background: white; }
+  .preview-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .preview-content {}
+  .preview-screen {
+    background: var(--navy); border-radius: 20px; overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.1);
+  }
+  .screen-bar { background: rgba(0,0,0,0.3); padding: 12px 20px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .screen-body { padding: 24px; }
+  .screen-tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+  .tab { padding: 6px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 500; transition: all .2s; }
+  .tab.active { background: var(--teal); color: white; }
+  .tab.inactive { color: rgba(255,255,255,0.5); }
+  .screen-table { width: 100%; border-collapse: collapse; }
+  .screen-table th { text-align: left; font-size: 10px; color: rgba(255,255,255,0.4); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; padding: 0 0 12px; }
+  .screen-table td { padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.06); font-size: 12px; color: rgba(255,255,255,0.8); }
+  .status-pill { padding: 2px 10px; border-radius: 100px; font-size: 10px; font-weight: 600; display: inline-block; }
+  .s-active { background: rgba(29,158,117,0.2); color: #5DCAA5; }
+  .s-warning { background: rgba(239,159,39,0.2); color: #FAC775; }
+  .s-inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.45); }
+  .preview-features { list-style: none; margin-top: 32px; display: flex; flex-direction: column; gap: 16px; }
+  .pf-item { display: flex; align-items: flex-start; gap: 14px; }
+  .pf-check { width: 22px; height: 22px; border-radius: 50%; background: #E1F5EE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .pf-check svg { width: 12px; height: 12px; }
+  .pf-text { font-size: 15px; color: var(--text); line-height: 1.5; }
+  .pf-text strong { color: var(--navy); }
+
+  /* MODULES */
+  .modules { padding: 100px 5%; background: var(--navy); }
+  .modules .section-title { color: white; }
+  .modules .section-sub { color: rgba(255,255,255,0.55); }
+  .modules-header { text-align: center; max-width: 600px; margin: 0 auto 64px; }
+  .modules-header .section-tag { color: var(--gold); }
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .module-card {
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+    padding: 28px 24px; cursor: pointer; transition: all .3s;
+    position: relative; overflow: hidden;
+  }
+  .module-card:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-3px); background: rgba(255,255,255,0.05); }
+  .module-icon { font-size: 28px; margin-bottom: 14px; }
+  .module-name { color: white; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .module-desc { color: rgba(255,255,255,0.5); font-size: 13px; line-height: 1.5; }
+  .module-arrow { position: absolute; top: 20px; right: 20px; color: rgba(255,255,255,0.2); font-size: 18px; transition: all .3s; }
+  .module-card:hover .module-arrow { color: var(--teal); transform: translate(3px,-3px); }
+
+  /* PRICING */
+  .pricing { padding: 100px 5%; background: var(--cream); }
+  .pricing-header { text-align: center; max-width: 500px; margin: 0 auto 64px; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; max-width: 900px; margin: 0 auto; }
+  .price-card {
+    background: white; border-radius: 20px; padding: 36px;
+    border: 1.5px solid var(--border); transition: all .3s;
+  }
+  .price-card.featured {
+    background: var(--navy); border-color: var(--navy);
+    transform: scale(1.03);
+    box-shadow: 0 20px 60px rgba(11,31,58,0.3);
+  }
+  .price-card:not(.featured):hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .price-tier { font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; }
+  .pt-basic { color: var(--muted); }
+  .pt-pro { color: var(--gold); }
+  .pt-enterprise { color: var(--teal); }
+  .price-amount { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; }
+  .price-dollar { font-size: 20px; color: var(--muted); font-weight: 500; }
+  .price-dollar.light { color: rgba(255,255,255,0.5); }
+  .price-num { font-size: 48px; font-family: 'Playfair Display', serif; font-weight: 700; color: var(--navy); }
+  .price-num.light { color: white; }
+  .price-period { font-size: 13px; color: var(--muted); }
+  .price-period.light { color: rgba(255,255,255,0.5); }
+  .price-desc { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .price-desc.light { color: rgba(255,255,255,0.55); }
+  .price-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+  .price-divider.light { background: rgba(255,255,255,0.1); }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .pf { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
+  .pf.light { color: rgba(255,255,255,0.8); }
+  .pf-icon { width: 18px; height: 18px; border-radius: 50%; background: #E1F5EE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; }
+  .pf-icon.gold { background: rgba(239,159,39,0.2); }
+  .price-btn {
+    width: 100%; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: all .25s; font-family: 'DM Sans', sans-serif; border: none;
+  }
+  .pb-basic { background: #F3F4F6; color: var(--navy); }
+  .pb-basic:hover { background: #E5E7EB; }
+  .pb-pro { background: var(--teal); color: white; }
+  .pb-pro:hover { background: var(--teal2); }
+  .pb-enterprise { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.25); }
+  .pb-enterprise:hover { background: rgba(255,255,255,0.22); }
+
+  /* TESTIMONIALS */
+  .testimonials { padding: 100px 5%; background: white; }
+  .test-header { text-align: center; max-width: 500px; margin: 0 auto 64px; }
+  .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .test-card { background: var(--cream); border-radius: 16px; padding: 32px; border: 1px solid var(--border); }
+  .test-stars { color: var(--gold); font-size: 16px; margin-bottom: 16px; letter-spacing: 2px; }
+  .test-quote { font-size: 15px; line-height: 1.7; color: var(--text); margin-bottom: 24px; font-style: italic; }
+  .test-author { display: flex; align-items: center; gap: 12px; }
+  .test-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: white; }
+  .test-name { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .test-role { font-size: 12px; color: var(--muted); }
+
+  /* CTA */
+  .cta-section {
+    padding: 100px 5%; background: var(--navy); text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(29,158,117,0.15) 0%, transparent 60%);
+  }
+  .cta-section h2 { color: white; font-size: clamp(32px, 4vw, 52px); margin-bottom: 20px; position: relative; }
+  .cta-section p { color: rgba(255,255,255,0.6); font-size: 18px; margin-bottom: 40px; position: relative; }
+  .cta-btns { display: flex; gap: 14px; justify-content: center; position: relative; }
+  .cta-primary { padding: 16px 40px; background: var(--teal); border: none; border-radius: 10px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; transition: all .25s; font-family: 'DM Sans', sans-serif; }
+  .cta-primary:hover { background: var(--teal2); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(29,158,117,0.35); }
+  .cta-secondary { padding: 16px 40px; background: transparent; border: 1.5px solid rgba(255,255,255,0.35); border-radius: 10px; color: white; font-size: 16px; font-weight: 500; cursor: pointer; transition: all .25s; font-family: 'DM Sans', sans-serif; }
+  .cta-secondary:hover { border-color: white; background: rgba(255,255,255,0.07); }
+
+  /* FOOTER */
+  footer { background: #060F1E; padding: 60px 5% 32px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-brand p { color: rgba(255,255,255,0.45); font-size: 14px; line-height: 1.7; margin-top: 12px; max-width: 280px; }
+  .footer-col h4 { color: white; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 16px; }
+  .footer-col a { display: block; color: rgba(255,255,255,0.45); font-size: 13px; text-decoration: none; margin-bottom: 10px; transition: color .2s; cursor: pointer; }
+  .footer-col a:hover { color: rgba(255,255,255,0.8); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 28px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { color: rgba(255,255,255,0.35); font-size: 13px; }
+  .footer-badges { display: flex; gap: 12px; }
+  .aws-badge { background: rgba(255,153,0,0.15); border: 1px solid rgba(255,153,0,0.3); border-radius: 6px; padding: 5px 12px; display: flex; align-items: center; gap: 6px; color: #FF9900; font-size: 11px; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .hero-visual { display: none; }
+    .preview-inner { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .nav-links { display: none; }
+    .price-card.featured { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">E</div>
+    <div>
+      <span>EduCore</span>
+      <small>Student Management</small>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a>Features</a>
+    <a>Modules</a>
+    <a>Pricing</a>
+    <a>About</a>
+    <a>Contact</a>
+  </div>
+  <div class="nav-cta">
+    <button class="btn-outline">Log In</button>
+    <button class="btn-primary">Get Started Free</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><div class="hero-badge-dot"></div> Trusted by 500+ institutions</div>
+    <h1>Manage Every <span>Student Journey</span> Effortlessly</h1>
+    <p>A powerful, cloud-native platform on AWS to streamline admissions, academics, attendance, and analytics — all in one beautiful interface.</p>
+    <div class="hero-btns">
+      <button class="hero-btn-primary">Start Free Trial →</button>
+      <button class="hero-btn-secondary">Watch Demo</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-val">50K<span>+</span></div>
+        <div class="hero-stat-label">Students managed</div>
+      </div>
+      <div>
+        <div class="hero-stat-val">99<span>.9%</span></div>
+        <div class="hero-stat-label">Uptime on AWS</div>
+      </div>
+      <div>
+        <div class="hero-stat-val">500<span>+</span></div>
+        <div class="hero-stat-label">Institutions</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="dashboard-card">
+      <div class="dash-header">
+        <div class="dash-title">Dashboard Overview</div>
+        <div class="dash-badge">Live</div>
+      </div>
+      <div class="dash-metrics">
+        <div class="metric">
+          <div class="metric-val">2,840</div>
+          <div class="metric-lbl">Total Students</div>
+          <div class="metric-change">↑ 12% this term</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">94.2%</div>
+          <div class="metric-lbl">Attendance</div>
+          <div class="metric-change">↑ 3.1% vs last</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">87</div>
+          <div class="metric-lbl">Avg Score</div>
+          <div class="metric-change">↑ 5 pts this sem</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">142</div>
+          <div class="metric-lbl">Active Courses</div>
+          <div class="metric-change">+8 new this month</div>
+        </div>
+      </div>
+      <div class="dash-bar-section">
+        <div class="bar-label"><span>CS Department</span><span>92%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--teal)"></div></div>
+        <div class="bar-label"><span>Business</span><span>78%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:78%;background:var(--gold)"></div></div>
+        <div class="bar-label"><span>Engineering</span><span>85%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:85%;background:#7F77DD"></div></div>
+      </div>
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08)">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Recent Students</div>
+        <div class="student-row">
+          <div class="avatar" style="background:var(--teal)">RS</div>
+          <div class="student-info"><div class="student-name">Rahul Sharma</div><div class="student-course">B.Tech Computer Science</div></div>
+          <div class="grade-badge" style="background:rgba(29,158,117,0.2);color:#5DCAA5">A+</div>
+        </div>
+        <div class="student-row">
+          <div class="avatar" style="background:#7F77DD">PM</div>
+          <div class="student-info"><div class="student-name">Priya Mehta</div><div class="student-course">MBA Finance</div></div>
+          <div class="grade-badge" style="background:rgba(239,159,39,0.2);color:#FAC775">B+</div>
+        </div>
+        <div class="student-row" style="border:none">
+          <div class="avatar" style="background:#E24B4A">AK</div>
+          <div class="student-info"><div class="student-name">Arjun Kumar</div><div class="student-course">B.Sc Physics</div></div>
+          <div class="grade-badge" style="background:rgba(29,158,117,0.2);color:#5DCAA5">A</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="features-header">
+    <div class="section-tag">Why EduCore</div>
+    <h2 class="section-title">Everything Your Institution Needs</h2>
+    <p class="section-sub">From enrollment to graduation, manage every aspect of student life with one powerful platform.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card fc-teal">
+      <div class="feature-icon fi-teal">🎓</div>
+      <div class="feature-title">Smart Admissions</div>
+      <p class="feature-desc">Streamline applications, documents, and enrollment with automated workflows and real-time status tracking.</p>
+    </div>
+    <div class="feature-card fc-gold">
+      <div class="feature-icon fi-gold">📊</div>
+      <div class="feature-title">Grade & Assessment</div>
+      <p class="feature-desc">Flexible grading systems, automated report cards, and performance analytics for every student.</p>
+    </div>
+    <div class="feature-card fc-navy">
+      <div class="feature-icon fi-navy">📅</div>
+      <div class="feature-title">Attendance Tracking</div>
+      <p class="feature-desc">Biometric and digital attendance with instant parent notifications and real-time reports.</p>
+    </div>
+    <div class="feature-card fc-purple">
+      <div class="feature-icon fi-purple">📚</div>
+      <div class="feature-title">Course Management</div>
+      <p class="feature-desc">Create and manage courses, timetables, syllabi, and learning resources all in one place.</p>
+    </div>
+    <div class="feature-card fc-red">
+      <div class="feature-icon fi-red">💰</div>
+      <div class="feature-title">Fee Management</div>
+      <p class="feature-desc">Automated invoicing, online payments, scholarship tracking, and financial reporting.</p>
+    </div>
+    <div class="feature-card fc-blue">
+      <div class="feature-icon fi-blue">📈</div>
+      <div class="feature-title">Analytics & Reports</div>
+      <p class="feature-desc">Deep institutional insights with dashboards, custom reports, and predictive performance analytics.</p>
+    </div>
+  </div>
+</section>
+
+<section class="preview-section">
+  <div class="preview-inner">
+    <div class="preview-content">
+      <div class="section-tag">Built for Administrators</div>
+      <h2 class="section-title">A Dashboard That Works as Hard as You Do</h2>
+      <p class="section-sub" style="margin-bottom:0">Designed for clarity and speed. Manage thousands of students with the same ease as ten.</p>
+      <ul class="preview-features">
+        <li class="pf-item">
+          <div class="pf-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#1D9E75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="pf-text"><strong>Instant search</strong> — find any student, course, or record in milliseconds</div>
+        </li>
+        <li class="pf-item">
+          <div class="pf-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#1D9E75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="pf-text"><strong>Role-based access</strong> — teachers, staff, parents and students each see their own view</div>
+        </li>
+        <li class="pf-item">
+          <div class="pf-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#1D9E75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="pf-text"><strong>One-click exports</strong> — generate PDFs, Excel reports, and official transcripts instantly</div>
+        </li>
+        <li class="pf-item">
+          <div class="pf-check"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#1D9E75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="pf-text"><strong>AWS-powered</strong> — 99.9% uptime, auto-scaling, encrypted backups, and GDPR compliant</div>
+        </li>
+      </ul>
+    </div>
+    <div class="preview-screen">
+      <div class="screen-bar">
+        <div class="dot" style="background:#FF5F57"></div>
+        <div class="dot" style="background:#FFBD2E"></div>
+        <div class="dot" style="background:#28C840"></div>
+        <div style="flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.3)">EduCore Admin Portal</div>
+      </div>
+      <div class="screen-body">
+        <div style="font-size:13px;color:white;font-weight:600;margin-bottom:16px">Student Directory</div>
+        <div class="screen-tabs">
+          <div class="tab active">All Students</div>
+          <div class="tab inactive">Active</div>
+          <div class="tab inactive">Alumni</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 12px;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <span style="color:rgba(255,255,255,0.3);font-size:12px">🔍</span>
+          <span style="font-size:12px;color:rgba(255,255,255,0.3)">Search students, courses, ID...</span>
+        </div>
+        <table class="screen-table">
+          <thead><tr>
+            <th>Student</th><th>Course</th><th>Year</th><th>Status</th><th>GPA</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td>Ananya Iyer</td><td>B.Tech CSE</td><td>3rd</td>
+              <td><span class="status-pill s-active">Active</span></td><td>9.2</td>
+            </tr>
+            <tr>
+              <td>Dev Patel</td><td>MBA</td><td>2nd</td>
+              <td><span class="status-pill s-active">Active</span></td><td>8.7</td>
+            </tr>
+            <tr>
+              <td>Sneha Gupta</td><td>B.Sc Math</td><td>1st</td>
+              <td><span class="status-pill s-warning">Fee Pending</span></td><td>7.9</td>
+            </tr>
+            <tr>
+              <td>Karan Singh</td><td>BBA</td><td>4th</td>
+              <td><span class="status-pill s-active">Active</span></td><td>8.1</td>
+            </tr>
+            <tr>
+              <td>Riya Nair</td><td>B.Com</td><td>2nd</td>
+              <td><span class="status-pill s-inactive">On Leave</span></td><td>7.4</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11px;color:rgba(255,255,255,0.3)">Showing 1–5 of 2,840 students</span>
+          <div style="display:flex;gap:6px">
+            <div style="padding:4px 10px;background:rgba(255,255,255,0.08);border-radius:5px;font-size:11px;color:rgba(255,255,255,0.5);cursor:pointer">←</div>
+            <div style="padding:4px 10px;background:var(--teal);border-radius:5px;font-size:11px;color:white">1</div>
+            <div style="padding:4px 10px;background:rgba(255,255,255,0.08);border-radius:5px;font-size:11px;color:rgba(255,255,255,0.5);cursor:pointer">2</div>
+            <div style="padding:4px 10px;background:rgba(255,255,255,0.08);border-radius:5px;font-size:11px;color:rgba(255,255,255,0.5);cursor:pointer">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="modules">
+  <div class="modules-header">
+    <div class="section-tag">Complete Platform</div>
+    <h2 class="section-title">All Modules Included</h2>
+    <p class="section-sub">One platform. Every module your institution needs to run smoothly.</p>
+  </div>
+  <div class="modules-grid">
+    <div class="module-card"><div class="module-icon">🏫</div><div class="module-name">Student Portal</div><div class="module-desc">Self-service for students — grades, schedules, and docs</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">👨‍🏫</div><div class="module-name">Faculty Portal</div><div class="module-desc">Attendance, grading, and communication tools</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">👪</div><div class="module-name">Parent Portal</div><div class="module-desc">Track child progress, fees, and receive alerts</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">📝</div><div class="module-name">Examinations</div><div class="module-desc">Online tests, hall tickets, and result publishing</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">🏆</div><div class="module-name">Awards & Ranks</div><div class="module-desc">Meritocracy tools — leaderboards and certificates</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">🔔</div><div class="module-name">Notifications</div><div class="module-desc">SMS, email, and push alerts for all stakeholders</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">📦</div><div class="module-name">Library</div><div class="module-desc">Book inventory, issuance tracking, and digital resources</div><div class="module-arrow">→</div></div>
+    <div class="module-card"><div class="module-icon">🚌</div><div class="module-name">Transport</div><div class="module-desc">Route management and GPS-based bus tracking</div><div class="module-arrow">→</div></div>
+  </div>
+</section>
+
+<section class="pricing">
+  <div class="pricing-header">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Plans for Every Institution</h2>
+    <p class="section-sub" style="color:var(--muted)">Start free, scale as you grow. All plans include AWS hosting and 24/7 support.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier pt-basic">Starter</div>
+      <div class="price-amount"><span class="price-dollar">₹</span><span class="price-num">4,999</span><span class="price-period">/month</span></div>
+      <p class="price-desc">Perfect for small schools up to 500 students.</p>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li class="pf"><div class="pf-icon">✓</div> Up to 500 students</li>
+        <li class="pf"><div class="pf-icon">✓</div> Core 5 modules</li>
+        <li class="pf"><div class="pf-icon">✓</div> Email support</li>
+        <li class="pf"><div class="pf-icon">✓</div> AWS basic hosting</li>
+      </ul>
+      <button class="price-btn pb-basic">Get Started</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-tier pt-pro">⭐ Most Popular</div>
+      <div class="price-amount"><span class="price-dollar light">₹</span><span class="price-num light">12,999</span><span class="price-period light">/month</span></div>
+      <p class="price-desc light">For growing colleges with up to 3,000 students.</p>
+      <div class="price-divider light"></div>
+      <ul class="price-features">
+        <li class="pf light"><div class="pf-icon gold">✓</div> Up to 3,000 students</li>
+        <li class="pf light"><div class="pf-icon gold">✓</div> All 15+ modules</li>
+        <li class="pf light"><div class="pf-icon gold">✓</div> Priority 24/7 support</li>
+        <li class="pf light"><div class="pf-icon gold">✓</div> AWS auto-scaling</li>
+        <li class="pf light"><div class="pf-icon gold">✓</div> Custom branding</li>
+        <li class="pf light"><div class="pf-icon gold">✓</div> Advanced analytics</li>
+      </ul>
+      <button class="price-btn pb-pro">Start Free Trial</button>
+    </div>
+    <div class="price-card">
+      <div class="price-tier pt-enterprise">Enterprise</div>
+      <div class="price-amount"><span class="price-dollar">₹</span><span class="price-num">Custom</span></div>
+      <p class="price-desc">Universities and large institutions. Unlimited everything.</p>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li class="pf"><div class="pf-icon">✓</div> Unlimited students</li>
+        <li class="pf"><div class="pf-icon">✓</div> Custom integrations</li>
+        <li class="pf"><div class="pf-icon">✓</div> Dedicated AWS infra</li>
+        <li class="pf"><div class="pf-icon">✓</div> On-premise option</li>
+      </ul>
+      <button class="price-btn pb-basic">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials">
+  <div class="test-header">
+    <div class="section-tag">Testimonials</div>
+    <h2 class="section-title">Loved by Educators Everywhere</h2>
+  </div>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-quote">"EduCore transformed how we manage 4,000 students. What used to take a week of paperwork now takes minutes. The AWS reliability means zero downtime during exams."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background:var(--teal)">DR</div>
+        <div><div class="test-name">Dr. Ramesh Chandra</div><div class="test-role">Principal, Delhi Public School</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-quote">"The parent portal reduced our phone calls by 70%. Parents now check their child's attendance and grades themselves. Absolutely game-changing for our institute."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background:#7F77DD">SP</div>
+        <div><div class="test-name">Sunita Pillai</div><div class="test-role">Director, Bloom Academy, Pune</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-quote">"Fee collection went from 60% to 94% after we switched to EduCore. The automated reminders and online payment options made all the difference."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background:var(--gold2)">AJ</div>
+        <div><div class="test-name">Amit Joshi</div><div class="test-role">Finance Head, Global University</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Ready to Transform Your Institution?</h2>
+  <p>Join 500+ schools and colleges already running on EduCore. Start your 30-day free trial today.</p>
+  <div class="cta-btns">
+    <button class="cta-primary">Start Free Trial →</button>
+    <button class="cta-secondary">Schedule a Demo</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <div class="nav-logo-icon">E</div>
+        <div><span style="color:white;font-family:'Playfair Display',serif;font-size:18px">EduCore</span></div>
+      </div>
+      <p>India's most trusted cloud-native student management system. Built on AWS for scale, security, and simplicity.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a>Features</a><a>Modules</a><a>Pricing</a><a>Changelog</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a>About Us</a><a>Careers</a><a>Blog</a><a>Press</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a>Documentation</a><a>Help Center</a><a>Contact</a><a>Status</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 EduCore. All rights reserved.</p>
+    <div class="footer-badges">
+      <div class="aws-badge">☁ Powered by AWS</div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:5px 12px;font-size:11px;color:rgba(255,255,255,0.4)">SSL Secured</div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:5px 12px;font-size:11px;color:rgba(255,255,255,0.4)">GDPR Ready</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
